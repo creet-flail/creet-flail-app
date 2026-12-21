@@ -21,6 +21,8 @@ jobs:
               cd /home/user/hostcwd
               sed -i "/^\[app\]/a android.skip_update = True" buildozer.spec
               sed -i "s/^warn_on_root.*/warn_on_root = 0/" buildozer.spec
+              sed -i "s/^android.ndk.*/android.ndk = 25b/" buildozer.spec
+              sed -i "s/^android.api.*/android.api = 33/" buildozer.spec
               SDK="$HOME/.buildozer/android/platform/android-sdk"
               mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
               cd /tmp
@@ -30,11 +32,9 @@ jobs:
               printf "#!/bin/bash\nexec \"%s/cmdline-tools/latest/bin/sdkmanager\" \"\$@\"\n" "$SDK" > "$SDK/tools/bin/sdkmanager"
               chmod +x "$SDK/tools/bin/sdkmanager"
               yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null || true
-              "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35"
+              "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "platforms;android-33"
               ls "$SDK/build-tools/35.0.0/aidl"
               cd /home/user/hostcwd
-              export CFLAGS="-Wno-error=cast-function-type-strict -Wno-cast-function-type-strict"
-              export CXXFLAGS="-Wno-error=cast-function-type-strict -Wno-cast-function-type-strict"
               yes | buildozer android debug
             ' 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
