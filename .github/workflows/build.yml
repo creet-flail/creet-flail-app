@@ -29,10 +29,10 @@ jobs:
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/tools/bin"
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;latest"
-          printf '#!/bin/bash\nexec "%s/cmdline-tools/latest/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;9.0"
+          printf '#!/bin/bash\nexec "%s/cmdline-tools/9.0/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
           chmod +x "$SDK/tools/bin/sdkmanager"
-          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --list | head -20
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --list | grep build-tools | head
 
       - name: Build with Buildozer
         run: |
