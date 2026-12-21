@@ -1,0 +1,21 @@
+      - name: Fix spec
+        run: |
+          sed -i 's/^#*android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          sed -i 's/^#*android.api.*/android.api = 33/' buildozer.spec
+          sed -i 's/^#*android.minapi.*/android.minapi = 24/' buildozer.spec
+          sed -i 's/^#*android.ndk.*/android.ndk = 25b/' buildozer.spec
+          sed -i 's/^#*p4a.branch.*/p4a.branch = v2024.01.21/' buildozer.spec
+      - name: Build APK
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          export PATH=$JAVA_HOME/bin:$PATH
+          java -version
+          set -o pipefail
+          yes | buildozer -v android debug 2>&1 | tee build.log || (echo "===ERROR TAIL==="; tail -n 120 build.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result6
+          path: |
+            bin/*.apk
+            build.log
