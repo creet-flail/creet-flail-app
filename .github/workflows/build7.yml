@@ -1,0 +1,41 @@
+name: Build APK7
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          java -version
+          pip install "buildozer==1.5.0" "cython==0.29.36"
+          sudo apt update
+          sudo apt install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+      - name: Fix spec
+        run: |
+          sed -i 's/^#*android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          sed -i 's/^#*android.api.*/android.api = 33/' buildozer.spec
+          sed -i 's/^#*android.minapi.*/android.minapi = 24/' buildozer.spec
+          sed -i 's/^#*android.ndk.*/android.ndk = 25b/' buildozer.spec
+          sed -i 's/^#*p4a.branch.*/p4a.branch = v2024.01.21/' buildozer.spec
+      - name: Build APK
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          export PATH=$JAVA_HOME/bin:$PATH
+          java -version
+          set -o pipefail
+          yes | buildozer -v android debug 2>&1 | tee build.log || (echo "===ERROR TAIL==="; tail -n 120 build.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result7
+          path: |
+            bin/*.apk
+            build.log
