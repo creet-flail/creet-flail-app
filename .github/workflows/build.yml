@@ -26,9 +26,10 @@ jobs:
       - name: Preinstall build-tools
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK"
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" || true
-          ls "$SDK/build-tools"
+          mkdir -p "$SDK/tools/bin"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;latest" || true
+          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          ls "$SDK/build-tools" "$SDK/tools/bin"
 
       - name: Build with Buildozer
         run: |
