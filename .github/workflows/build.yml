@@ -24,8 +24,8 @@ jobs:
           import re
           p='buildozer.spec'
           s=open(p).read().replace('\r\n','\n')
-          s=re.sub(r'(?m)^#?\s*android\.(api|minapi|ndk|build_tools_version)\s*=.*\n','',s)
-          add='android.api = 34\nandroid.minapi = 24\nandroid.ndk = 25b\nandroid.build_tools_version = 34.0.0\n'
+          s=re.sub(r'(?m)^#?\s*(android\.(api|minapi|ndk|build_tools_version)|p4a\.branch)\s*=.*\n','',s)
+          add='android.api = 34\nandroid.minapi = 24\nandroid.ndk = 25b\nandroid.build_tools_version = 34.0.0\np4a.branch = v2024.01.21\n'
           s,n=re.subn(r'(?m)^\[app\]\s*\n','[app]\n'+add,s,count=1)
           if n==0: s='[app]\n'+add+s
           open(p,'w').write(s)
