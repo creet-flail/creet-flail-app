@@ -30,8 +30,19 @@ jobs:
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/tools/bin"
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;9.0"
-          printf '#!/bin/bash\nexec "%s/cmdline-tools/9.0/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
+          cat > "$SDK/tools/bin/sdkmanager" <<EOF
+          #!/bin/bash
+          args=()
+          for a in "\$@"; do
+            case "\$a" in
+              build-tools\;*) args+=("build-tools;35.0.0") ;;
+              *) args+=("\$a") ;;
+            esac
+          done
+          exec "$SDK/cmdline-tools/9.0/bin/sdkmanager" "\${args[@]}"
+          EOF
           chmod +x "$SDK/tools/bin/sdkmanager"
+          cp "$SDK/tools/bin/sdkmanager" "$SDK/cmdline-tools/latest/bin/sdkmanager" 2>/dev/null || true
 
       - name: Force build-tools 35
         run: |
