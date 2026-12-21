@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
 
     steps:
       - name: Checkout
@@ -27,19 +29,20 @@ jobs:
         run: |
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK/tools/bin"
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;latest" || true
-          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
-          ls "$SDK/build-tools" "$SDK/tools/bin"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;latest"
+          printf '#!/bin/bash\nexec "%s/cmdline-tools/latest/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
+          chmod +x "$SDK/tools/bin/sdkmanager"
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --list | head -20
 
       - name: Build with Buildozer
         run: |
+          export PATH="$JAVA_HOME/bin:$PATH"
           buildozer -v android debug 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
 
       - name: Show error tail
         if: failure()
         run: |
-          echo "===== REAL ERROR ====="
           grep -v '^#' build.log | tail -120
 
       - name: Upload APK
