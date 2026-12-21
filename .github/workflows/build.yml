@@ -17,19 +17,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install --upgrade pip
-          pip install buildozer cython==0.29.36
+          pip install buildozer==1.5.0 cython==0.29.36
       - name: Fix buildozer.spec
         run: |
           python3 - << 'PY'
           import re
           p='buildozer.spec'
-          s=open(p).read()
+          s=open(p).read().replace('\r\n','\n')
           s=re.sub(r'(?m)^#?\s*android\.(api|minapi|ndk|build_tools_version)\s*=.*\n','',s)
           add='android.api = 34\nandroid.minapi = 24\nandroid.ndk = 25b\nandroid.build_tools_version = 34.0.0\n'
-          s=s.replace('[app]\n','[app]\n'+add,1)
+          s,n=re.subn(r'(?m)^\[app\]\s*\n','[app]\n'+add,s,count=1)
+          if n==0: s='[app]\n'+add+s
           open(p,'w').write(s)
           PY
-          grep -E '^android\.' buildozer.spec
+          head -40 buildozer.spec
       - name: Build APK
         run: yes | buildozer android debug
       - uses: actions/upload-artifact@v4
