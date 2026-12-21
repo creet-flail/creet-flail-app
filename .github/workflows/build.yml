@@ -33,7 +33,12 @@ jobs:
           PY
           head -40 buildozer.spec
       - name: Build APK
-        run: yes | buildozer android debug
+        run: |
+          set -o pipefail
+          yes | buildozer android debug 2>&1 | tee build.log
+      - name: Show error tail
+        if: failure()
+        run: tail -120 build.log
       - uses: actions/upload-artifact@v4
         with:
           name: package
