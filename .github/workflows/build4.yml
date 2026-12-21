@@ -1,0 +1,37 @@
+name: Build APK4
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install buildozer
+        run: |
+          pip install "buildozer==1.5.0" "cython==0.29.36"
+          sudo apt update
+          sudo apt install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+      - name: Fix spec
+        run: |
+          python3 <<'PY'
+          import re
+          s=open('buildozer.spec').read()
+          def setk(k,v):
+              global s
+              s=re.sub(rf'^#?\s*{re.escape(k)}\s*=.*$', f'{k} = {v}', s, flags=re.M) if re.search(rf'^#?\s*{re.escape(k)}\s*=', s, flags=re.M) else s.replace('[app]', f'[app]\n{k} = {v}',1)
+          setk('android.build_tools_version','34.0.0')
+          setk('android.api','33')
+          setk('android.minapi','24')
+          setk('android.ndk','25b')
+          setk('p4a.branch','v2024.01.21')
+          open('buildozer.spec','w').write(s)
+          PY
+          grep -E "build_tools|p4a.branch|android.api" buildozer.spec
+      - name: Build APK
+        run: yes | buildozer -v android debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Creet-Flail-APK
+          path: bin/*.apk
