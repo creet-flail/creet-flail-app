@@ -20,11 +20,11 @@ jobs:
           pip install buildozer cython==0.29.36
       - name: Fix buildozer.spec
         run: |
-          sed -i 's/^android.api.*/android.api = 34/' buildozer.spec
-          sed -i 's/^android.minapi.*/android.minapi = 24/' buildozer.spec
-          sed -i 's/^android.ndk.*/android.ndk = 25b/' buildozer.spec
-          sed -i 's/^android.build_tools_version.*/android.build_tools_version = 34.0.0/' buildozer.spec
-          grep -E '^android\.(api|minapi|ndk|build_tools)' buildozer.spec || true
+          sed -i -E 's/^#?[[:space:]]*android\.api[[:space:]]*=.*/android.api = 34/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.minapi[[:space:]]*=.*/android.minapi = 24/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.ndk[[:space:]]*=.*/android.ndk = 25b/' buildozer.spec
+          sed -i -E 's/^#?[[:space:]]*android\.build_tools_version[[:space:]]*=.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          grep -E '^android\.' buildozer.spec
       - name: Build APK
         run: yes | buildozer android debug
       - uses: actions/upload-artifact@v4
