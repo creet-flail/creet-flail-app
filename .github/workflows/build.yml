@@ -32,7 +32,6 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;9.0"
           printf '#!/bin/bash\nexec "%s/cmdline-tools/9.0/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
           chmod +x "$SDK/tools/bin/sdkmanager"
-          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --list | grep build-tools | head
 
       - name: Build with Buildozer
         run: |
@@ -43,7 +42,8 @@ jobs:
       - name: Show error tail
         if: failure()
         run: |
-          grep -v '^#' build.log | tail -120
+          echo "===== REAL ERROR ====="
+          awk '/Command failed/{exit} {print}' build.log | tail -100
 
       - name: Upload APK
         if: success()
