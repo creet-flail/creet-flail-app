@@ -240,4 +240,22 @@ class CreetApp(App):
    self.popup("Basket","Basket empty\nTap + on a service first");return
   lines=[]
   for k,v in self.cart.items():
-   lines.append(k+" x"+str(v[0])+" = R"+str(v
+   lines.append(k+" x"+str(v[0])+" = R"+str(v[0]*v[1]))
+  txt="\n".join(lines)+"\n\nTotal: R"+str(self.total)
+  if self.cust_name_v:
+   txt+="\n"+self.cust_name_v+" | "+self.cust_cell_v+"\n"+self.cust_loc_v
+  box=BL(orientation="vertical",padding=16,spacing=12)
+  box.add_widget(self.clab(txt,24,BLACK,True,300))
+  send=Button(text="Order on WhatsApp",background_color=GOLD,background_normal="",bold=True,font_size=26,color=ROYAL,size_hint_y=None,height=80)
+  box.add_widget(send)
+  close=Button(text="Close",background_color=ROYAL,background_normal="",bold=True,font_size=26,color=(1,1,1,1),size_hint_y=None,height=72)
+  box.add_widget(close)
+  p=Popup(title="Your Basket",content=box,size_hint=(.94,.68))
+  def do_send(x):
+   self.order_no+=1
+   self.orders.append("Order #"+str(self.order_no)+" R"+str(self.total)+" - Received")
+   webbrowser.open("https://wa.me/27681920217?text="+quote("Hi Creet & Flail, order #"+str(self.order_no)+"\n"+txt))
+   p.dismiss()
+  send.bind(on_press=do_send);close.bind(on_press=p.dismiss);p.open()
+if __name__=="__main__":
+ CreetApp().run()
