@@ -20,10 +20,15 @@ jobs:
           pip install buildozer cython==0.29.36
       - name: Fix buildozer.spec
         run: |
-          sed -i -E 's/^#?[[:space:]]*android\.api[[:space:]]*=.*/android.api = 34/' buildozer.spec
-          sed -i -E 's/^#?[[:space:]]*android\.minapi[[:space:]]*=.*/android.minapi = 24/' buildozer.spec
-          sed -i -E 's/^#?[[:space:]]*android\.ndk[[:space:]]*=.*/android.ndk = 25b/' buildozer.spec
-          sed -i -E 's/^#?[[:space:]]*android\.build_tools_version[[:space:]]*=.*/android.build_tools_version = 34.0.0/' buildozer.spec
+          python3 - << 'PY'
+          import re
+          p='buildozer.spec'
+          s=open(p).read()
+          s=re.sub(r'(?m)^#?\s*android\.(api|minapi|ndk|build_tools_version)\s*=.*\n','',s)
+          add='android.api = 34\nandroid.minapi = 24\nandroid.ndk = 25b\nandroid.build_tools_version = 34.0.0\n'
+          s=s.replace('[app]\n','[app]\n'+add,1)
+          open(p,'w').write(s)
+          PY
           grep -E '^android\.' buildozer.spec
       - name: Build APK
         run: yes | buildozer android debug
