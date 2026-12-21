@@ -20,6 +20,7 @@ jobs:
               set -e
               cd /home/user/hostcwd
               sed -i "/^\[app\]/a android.skip_update = True" buildozer.spec
+              sed -i "s/^warn_on_root.*/warn_on_root = 0/" buildozer.spec
               SDK="$HOME/.buildozer/android/platform/android-sdk"
               mkdir -p "$SDK/cmdline-tools" "$SDK/tools/bin"
               cd /tmp
@@ -32,7 +33,7 @@ jobs:
               "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35"
               ls "$SDK/build-tools/35.0.0/aidl"
               cd /home/user/hostcwd
-              buildozer android debug
+              yes | buildozer android debug
             ' 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
 
