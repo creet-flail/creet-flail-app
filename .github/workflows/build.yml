@@ -6,64 +6,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    env:
-      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install dependencies
+      - name: Build APK in Buildozer Docker
         run: |
-          sudo apt update
-          sudo apt install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --upgrade pip
-          pip install buildozer cython==0.29.36
-
-      - name: Preinstall build-tools
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          mkdir -p "$SDK/tools/bin"
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK" "build-tools;35.0.0" "platform-tools" "platforms;android-35" "cmdline-tools;9.0"
-          cat > "$SDK/tools/bin/sdkmanager" <<EOF
-          #!/bin/bash
-          args=()
-          for a in "\$@"; do
-            case "\$a" in
-              build-tools\;*) args+=("build-tools;35.0.0") ;;
-              *) args+=("\$a") ;;
-            esac
-          done
-          exec "$SDK/cmdline-tools/9.0/bin/sdkmanager" "\${args[@]}"
-          EOF
-          chmod +x "$SDK/tools/bin/sdkmanager"
-          cp "$SDK/tools/bin/sdkmanager" "$SDK/cmdline-tools/latest/bin/sdkmanager" 2>/dev/null || true
-
-      - name: Force build-tools 35
-        run: |
-          if grep -q '^android.build_tools_version' buildozer.spec; then
-            sed -i 's/^android.build_tools_version.*/android.build_tools_version = 35.0.0/' buildozer.spec
-          else
-            sed -i '/^\[app\]/a android.build_tools_version = 35.0.0' buildozer.spec
-          fi
-          grep build_tools buildozer.spec
-
-      - name: Build with Buildozer
-        run: |
-          export PATH="$JAVA_HOME/bin:$PATH"
-          buildozer -v android debug 2>&1 | tee build.log
+          docker run --rm \
+            -v "$PWD:/home/user/hostcwd" \
+            kivy/buildozer:latest \
+            android debug 2>&1 | tee build.log
           exit ${PIPESTATUS[0]}
 
       - name: Show error tail
         if: failure()
         run: |
-          echo "===== REAL ERROR ====="
-          awk '/Command failed/{exit} {print}' build.log | tail -100
+          tail -100 build.log
 
       - name: Upload APK
         if: success()
