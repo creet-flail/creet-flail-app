@@ -33,6 +33,15 @@ jobs:
           printf '#!/bin/bash\nexec "%s/cmdline-tools/9.0/bin/sdkmanager" "$@"\n' "$SDK" > "$SDK/tools/bin/sdkmanager"
           chmod +x "$SDK/tools/bin/sdkmanager"
 
+      - name: Force build-tools 35
+        run: |
+          if grep -q '^android.build_tools_version' buildozer.spec; then
+            sed -i 's/^android.build_tools_version.*/android.build_tools_version = 35.0.0/' buildozer.spec
+          else
+            sed -i '/^\[app\]/a android.build_tools_version = 35.0.0' buildozer.spec
+          fi
+          grep build_tools buildozer.spec
+
       - name: Build with Buildozer
         run: |
           export PATH="$JAVA_HOME/bin:$PATH"
